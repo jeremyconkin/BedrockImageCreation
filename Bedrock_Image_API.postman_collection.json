@@ -1,0 +1,854 @@
+{
+	"info": {
+		"_postman_id": "bedrock-image-api-collection",
+		"name": "Amazon Bedrock Image Generation API",
+		"description": "A collection of API requests for generating images using Amazon Bedrock's image generation models (Stability AI and Amazon Titan).\n\n## Setup\n1. Start the API server: `python bedrock_image_api.py`\n2. Configure AWS credentials (or use variables below)\n3. The API runs on http://localhost:8001 by default\n\n## Variables\nYou can set collection variables for:\n- `base_url`: API base URL (default: http://localhost:8001)\n- `aws_access_key`: Your AWS access key (optional)\n- `aws_secret_key`: Your AWS secret key (optional)\n- `aws_region`: AWS region (default: us-west-2)",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Health & Info",
+			"item": [
+				{
+					"name": "Health Check",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/health",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"health"
+							]
+						},
+						"description": "Check if the API server is running and healthy."
+					},
+					"response": []
+				},
+				{
+					"name": "List Available Models",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/models",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"models"
+							]
+						},
+						"description": "Get a list of all available image generation models in Amazon Bedrock."
+					},
+					"response": []
+				}
+			],
+			"description": "Basic endpoints for health checking and model information."
+		},
+		{
+			"name": "Image Generation",
+			"item": [
+				{
+					"name": "Generate Image - Simple",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"prompt\": \"A serene mountain landscape at sunset with a calm lake reflection, photorealistic, 4k\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/generate-image",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"generate-image"
+							]
+						},
+						"description": "Generate an image with minimal parameters using default settings.\n\nDefaults:\n- Model: amazon.titan-image-generator-v2:0\n- Size: 1024x1024\n- Steps: 50\n- CFG Scale: 7\n- Uses AWS credentials from environment/CLI"
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var template = `",
+									"<style>",
+									"    #imageContainer {",
+									"        text-align: center;",
+									"        margin: 20px;",
+									"    }",
+									"    img {",
+									"        max-width: 100%;",
+									"        height: auto;",
+									"    }",
+									"</style>",
+									"",
+									"<div id=\"imageContainer\">",
+									"    <h3>Generated Image</h3>",
+									"    {{#if response.image_base64}}",
+									"        <img src=\"data:image/png;base64,{{response.image_base64}}\" alt=\"Generated Image\" />",
+									"    {{else}}",
+									"        <p>No image generated.</p>",
+									"    {{/if}}",
+									"</div>",
+									"`;",
+									"",
+									"function constructVisualizerPayload() {",
+									"    return { response: pm.response.json() };",
+									"}",
+									"",
+									"pm.visualizer.set(template, constructVisualizerPayload());"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "Generate Image - With AWS Credentials",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"prompt\": \"A futuristic cityscape with flying cars and neon lights, cyberpunk style\",\n    \"aws_access_key\": \"{{aws_access_key}}\",\n    \"aws_secret_key\": \"{{aws_secret_key}}\",\n    \"region\": \"{{aws_region}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/generate-image",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"generate-image"
+							]
+						},
+						"description": "Generate an image by providing AWS credentials directly in the request.\n\nUseful when:\n- Not using AWS CLI configured credentials\n- Testing with different AWS accounts\n- Running in environments without AWS environment variables"
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var template = `",
+									"<style>",
+									"    #imageContainer {",
+									"        text-align: center;",
+									"        margin: 20px;",
+									"    }",
+									"    img {",
+									"        max-width: 100%;",
+									"        height: auto;",
+									"    }",
+									"</style>",
+									"",
+									"<div id=\"imageContainer\">",
+									"    <h3>Generated Image</h3>",
+									"    {{#if response.image_base64}}",
+									"        <img src=\"data:image/png;base64,{{response.image_base64}}\" alt=\"Generated Image\" />",
+									"    {{else}}",
+									"        <p>No image generated.</p>",
+									"    {{/if}}",
+									"</div>",
+									"`;",
+									"",
+									"function constructVisualizerPayload() {",
+									"    return { response: pm.response.json() };",
+									"}",
+									"",
+									"pm.visualizer.set(template, constructVisualizerPayload());"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "Generate Image - Amazon Titan",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"prompt\": \"A peaceful zen garden with koi pond, cherry blossoms, and stone lanterns\",\n    \"model\": \"amazon.titan-image-generator-v1\",\n    \"width\": 1024,\n    \"height\": 1024,\n    \"cfg_scale\": 8,\n    \"seed\": 123\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/generate-image",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"generate-image"
+							]
+						},
+						"description": "Generate an image using Amazon Titan Image Generator.\n\nTitan is generally:\n- Faster than Stability AI models\n- More cost-effective\n- Good for general-purpose images"
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var template = `",
+									"<style>",
+									"    #imageContainer {",
+									"        text-align: center;",
+									"        margin: 20px;",
+									"    }",
+									"    img {",
+									"        max-width: 100%;",
+									"        height: auto;",
+									"    }",
+									"</style>",
+									"",
+									"<div id=\"imageContainer\">",
+									"    <h3>Generated Image</h3>",
+									"    {{#if response.image_base64}}",
+									"        <img src=\"data:image/png;base64,{{response.image_base64}}\" alt=\"Generated Image\" />",
+									"    {{else}}",
+									"        <p>No image generated.</p>",
+									"    {{/if}}",
+									"</div>",
+									"`;",
+									"",
+									"function constructVisualizerPayload() {",
+									"    return { response: pm.response.json() };",
+									"}",
+									"",
+									"pm.visualizer.set(template, constructVisualizerPayload());"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "Generate Image - Portrait",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"prompt\": \"Portrait of a wise elderly wizard with long white beard, wearing purple robes, magical aura, fantasy character art\",\n    \"model\": \"amazon.titan-image-generator-v2:0\",\n    \"width\": 768,\n    \"height\": 1024,\n    \"cfg_scale\": 7,\n    \"steps\": 50\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/generate-image",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"generate-image"
+							]
+						},
+						"description": "Generate a portrait-oriented image (768x1024).\n\nGood for:\n- Character portraits\n- Full-body shots\n- Vertical compositions"
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var template = `",
+									"<style>",
+									"    #imageContainer {",
+									"        text-align: center;",
+									"        margin: 20px;",
+									"    }",
+									"    img {",
+									"        max-width: 100%;",
+									"        height: auto;",
+									"    }",
+									"</style>",
+									"",
+									"<div id=\"imageContainer\">",
+									"    <h3>Generated Image</h3>",
+									"    {{#if response.image_base64}}",
+									"        <img src=\"data:image/png;base64,{{response.image_base64}}\" alt=\"Generated Image\" />",
+									"    {{else}}",
+									"        <p>No image generated.</p>",
+									"    {{/if}}",
+									"</div>",
+									"`;",
+									"",
+									"function constructVisualizerPayload() {",
+									"    return { response: pm.response.json() };",
+									"}",
+									"",
+									"pm.visualizer.set(template, constructVisualizerPayload());"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "Generate Image - Landscape",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"prompt\": \"Panoramic view of a tropical beach at golden hour, palm trees, turquoise water, white sand\",\n    \"model\": \"amazon.titan-image-generator-v2:0\",\n    \"width\": 1024,\n    \"height\": 576,\n    \"cfg_scale\": 7,\n    \"steps\": 50\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/generate-image",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"generate-image"
+							]
+						},
+						"description": "Generate a landscape/wide-format image (1024x576).\n\nGood for:\n- Scenic landscapes\n- Panoramic views\n- Wide compositions"
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var template = `",
+									"<style>",
+									"    #imageContainer {",
+									"        text-align: center;",
+									"        margin: 20px;",
+									"    }",
+									"    img {",
+									"        max-width: 100%;",
+									"        height: auto;",
+									"    }",
+									"</style>",
+									"",
+									"<div id=\"imageContainer\">",
+									"    <h3>Generated Image</h3>",
+									"    {{#if response.image_base64}}",
+									"        <img src=\"data:image/png;base64,{{response.image_base64}}\" alt=\"Generated Image\" />",
+									"    {{else}}",
+									"        <p>No image generated.</p>",
+									"    {{/if}}",
+									"</div>",
+									"`;",
+									"",
+									"function constructVisualizerPayload() {",
+									"    return { response: pm.response.json() };",
+									"}",
+									"",
+									"pm.visualizer.set(template, constructVisualizerPayload());"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "Generate Image - Fast Generation",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"prompt\": \"A cute cartoon robot holding a flower\",\n    \"model\": \"amazon.titan-image-generator-v2:0\",\n    \"width\": 512,\n    \"height\": 512,\n    \"cfg_scale\": 7,\n    \"steps\": 25\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/generate-image",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"generate-image"
+							]
+						},
+						"description": "Generate an image quickly with reduced quality settings.\n\nSpeed optimizations:\n- Smaller resolution (512x512)\n- Fewer steps (25)\n- Good for testing/iteration"
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var template = `",
+									"<style>",
+									"    #imageContainer {",
+									"        text-align: center;",
+									"        margin: 20px;",
+									"    }",
+									"    img {",
+									"        max-width: 100%;",
+									"        height: auto;",
+									"    }",
+									"</style>",
+									"",
+									"<div id=\"imageContainer\">",
+									"    <h3>Generated Image</h3>",
+									"    {{#if response.image_base64}}",
+									"        <img src=\"data:image/png;base64,{{response.image_base64}}\" alt=\"Generated Image\" />",
+									"    {{else}}",
+									"        <p>No image generated.</p>",
+									"    {{/if}}",
+									"</div>",
+									"`;",
+									"",
+									"function constructVisualizerPayload() {",
+									"    return { response: pm.response.json() };",
+									"}",
+									"",
+									"pm.visualizer.set(template, constructVisualizerPayload());"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "Generate Image - High Quality",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"prompt\": \"Hyperrealistic photograph of a glowing jellyfish in deep ocean, bioluminescent, macro photography, National Geographic style\",\n    \"model\": \"amazon.titan-image-generator-v2:0\",\n    \"width\": 1024,\n    \"height\": 1024,\n    \"cfg_scale\": 10,\n    \"steps\": 75\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/generate-image",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"generate-image"
+							]
+						},
+						"description": "Generate a high-quality image with maximum settings.\n\nQuality optimizations:\n- Maximum resolution (1024x1024)\n- More steps (75)\n- Higher CFG scale (10)\n- Detailed prompt"
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var template = `",
+									"<style>",
+									"    #imageContainer {",
+									"        text-align: center;",
+									"        margin: 20px;",
+									"    }",
+									"    img {",
+									"        max-width: 100%;",
+									"        height: auto;",
+									"    }",
+									"</style>",
+									"",
+									"<div id=\"imageContainer\">",
+									"    <h3>Generated Image</h3>",
+									"    {{#if response.image_base64}}",
+									"        <img src=\"data:image/png;base64,{{response.image_base64}}\" alt=\"Generated Image\" />",
+									"    {{else}}",
+									"        <p>No image generated.</p>",
+									"    {{/if}}",
+									"</div>",
+									"`;",
+									"",
+									"function constructVisualizerPayload() {",
+									"    return { response: pm.response.json() };",
+									"}",
+									"",
+									"pm.visualizer.set(template, constructVisualizerPayload());"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "Generate Image - Reproducible (Fixed Seed)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"prompt\": \"A mystical forest path with glowing mushrooms and fireflies at night\",\n    \"model\": \"amazon.titan-image-generator-v2:0\",\n    \"width\": 1024,\n    \"height\": 1024,\n    \"cfg_scale\": 7,\n    \"steps\": 50,\n    \"seed\": 999999\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/generate-image",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"generate-image"
+							]
+						},
+						"description": "Generate an image with a fixed seed for reproducible results.\n\nUse cases:\n- Testing prompt variations\n- Comparing different parameters\n- Reproducing specific images\n\nNote: Same seed + prompt + settings = same image"
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var template = `",
+									"<style>",
+									"    #imageContainer {",
+									"        text-align: center;",
+									"        margin: 20px;",
+									"    }",
+									"    img {",
+									"        max-width: 100%;",
+									"        height: auto;",
+									"    }",
+									"</style>",
+									"",
+									"<div id=\"imageContainer\">",
+									"    <h3>Generated Image</h3>",
+									"    {{#if response.image_base64}}",
+									"        <img src=\"data:image/png;base64,{{response.image_base64}}\" alt=\"Generated Image\" />",
+									"    {{else}}",
+									"        <p>No image generated.</p>",
+									"    {{/if}}",
+									"</div>",
+									"`;",
+									"",
+									"function constructVisualizerPayload() {",
+									"    return { response: pm.response.json() };",
+									"}",
+									"",
+									"pm.visualizer.set(template, constructVisualizerPayload());"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				}
+			],
+			"description": "Various image generation examples with different models, settings, and use cases."
+		},
+		{
+			"name": "Image Styles",
+			"item": [
+				{
+					"name": "Generate - Photorealistic",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"prompt\": \"Professional photograph of a coffee cup on a wooden table, steam rising, natural lighting, bokeh background, 50mm lens, f/1.8\",\n    \"model\": \"amazon.titan-image-generator-v2:0\",\n    \"width\": 1024,\n    \"height\": 1024,\n    \"cfg_scale\": 8,\n    \"steps\": 50\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/generate-image",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"generate-image"
+							]
+						},
+						"description": "Generate a photorealistic image with photography terms in the prompt."
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var template = `",
+									"<style>",
+									"    #imageContainer {",
+									"        text-align: center;",
+									"        margin: 20px;",
+									"    }",
+									"    img {",
+									"        max-width: 100%;",
+									"        height: auto;",
+									"    }",
+									"</style>",
+									"",
+									"<div id=\"imageContainer\">",
+									"    <h3>Generated Image</h3>",
+									"    {{#if response.image_base64}}",
+									"        <img src=\"data:image/png;base64,{{response.image_base64}}\" alt=\"Generated Image\" />",
+									"    {{else}}",
+									"        <p>No image generated.</p>",
+									"    {{/if}}",
+									"</div>",
+									"`;",
+									"",
+									"function constructVisualizerPayload() {",
+									"    return { response: pm.response.json() };",
+									"}",
+									"",
+									"pm.visualizer.set(template, constructVisualizerPayload());"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "Generate - Oil Painting",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"prompt\": \"Oil painting of a sailing ship on stormy seas, dramatic lighting, renaissance style, thick brush strokes\",\n    \"model\": \"amazon.titan-image-generator-v2:0\",\n    \"width\": 1024,\n    \"height\": 768,\n    \"cfg_scale\": 8,\n    \"steps\": 50\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/generate-image",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"generate-image"
+							]
+						},
+						"description": "Generate an image in oil painting style."
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var template = `",
+									"<style>",
+									"    #imageContainer {",
+									"        text-align: center;",
+									"        margin: 20px;",
+									"    }",
+									"    img {",
+									"        max-width: 100%;",
+									"        height: auto;",
+									"    }",
+									"</style>",
+									"",
+									"<div id=\"imageContainer\">",
+									"    <h3>Generated Image</h3>",
+									"    {{#if response.image_base64}}",
+									"        <img src=\"data:image/png;base64,{{response.image_base64}}\" alt=\"Generated Image\" />",
+									"    {{else}}",
+									"        <p>No image generated.</p>",
+									"    {{/if}}",
+									"</div>",
+									"`;",
+									"",
+									"function constructVisualizerPayload() {",
+									"    return { response: pm.response.json() };",
+									"}",
+									"",
+									"pm.visualizer.set(template, constructVisualizerPayload());"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "Generate - Watercolor",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"prompt\": \"Watercolor painting of a spring garden with flowers and butterflies, soft colors, delicate brush work, artistic\",\n    \"model\": \"amazon.titan-image-generator-v2:0\",\n    \"width\": 1024,\n    \"height\": 1024,\n    \"cfg_scale\": 7,\n    \"steps\": 50\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/generate-image",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"generate-image"
+							]
+						},
+						"description": "Generate a watercolor style painting."
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var template = `",
+									"<style>",
+									"    #imageContainer {",
+									"        text-align: center;",
+									"        margin: 20px;",
+									"    }",
+									"    img {",
+									"        max-width: 100%;",
+									"        height: auto;",
+									"    }",
+									"</style>",
+									"",
+									"<div id=\"imageContainer\">",
+									"    <h3>Generated Image</h3>",
+									"    {{#if response.image_base64}}",
+									"        <img src=\"data:image/png;base64,{{response.image_base64}}\" alt=\"Generated Image\" />",
+									"    {{else}}",
+									"        <p>No image generated.</p>",
+									"    {{/if}}",
+									"</div>",
+									"`;",
+									"",
+									"function constructVisualizerPayload() {",
+									"    return { response: pm.response.json() };",
+									"}",
+									"",
+									"pm.visualizer.set(template, constructVisualizerPayload());"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "Generate - 3D Render",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"prompt\": \"3D render of a futuristic robot, metallic surface, studio lighting, octane render, high detail, clean background\",\n    \"model\": \"amazon.titan-image-generator-v2:0\",\n    \"width\": 1024,\n    \"height\": 1024,\n    \"cfg_scale\": 8,\n    \"steps\": 50\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/generate-image",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"generate-image"
+							]
+						},
+						"description": "Generate a 3D rendered image."
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var template = `",
+									"<style>",
+									"    #imageContainer {",
+									"        text-align: center;",
+									"        margin: 20px;",
+									"    }",
+									"    img {",
+									"        max-width: 100%;",
+									"        height: auto;",
+									"    }",
+									"</style>",
+									"",
+									"<div id=\"imageContainer\">",
+									"    <h3>Generated Image</h3>",
+									"    {{#if response.image_base64}}",
+									"        <img src=\"data:image/png;base64,{{response.image_base64}}\" alt=\"Generated Image\" />",
+									"    {{else}}",
+									"        <p>No image generated.</p>",
+									"    {{/if}}",
+									"</div>",
+									"`;",
+									"",
+									"function constructVisualizerPayload() {",
+									"    return { response: pm.response.json() };",
+									"}",
+									"",
+									"pm.visualizer.set(template, constructVisualizerPayload());"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				}
+			],
+			"description": "Examples of different artistic styles and rendering techniques."
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8001",
+			"type": "string"
+		},
+		{
+			"key": "aws_access_key",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "aws_secret_key",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "aws_region",
+			"value": "us-west-2",
+			"type": "string"
+		}
+	]
+}
